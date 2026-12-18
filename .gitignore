@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environment
+.env
+
+# Database (contains subtitle data; regenerate with init_db.py / import_subtitles.py)
+data/*.db
+data/*.db-journal
+
+# Local media and generated caches (not committed)
+data/subtitles/*
+data/videos/*
+data/clips/*
+data/frames/*
+!data/subtitles/.gitkeep
+!data/videos/.gitkeep
+!data/clips/.gitkeep
+!data/frames/.gitkeep

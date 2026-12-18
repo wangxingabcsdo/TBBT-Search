@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Big Bang Theory 台词搜索</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f5f7fa;
+      color: #1f2937;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 20px 60px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .logo {
+      font-size: 48px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ff6b6b, #9b59b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -1px;
+    }
+
+    .logo-cn {
+      font-size: 18px;
+      color: #9ca3af;
+      margin-top: 4px;
+      letter-spacing: 6px;
+    }
+
+    .quote {
+      text-align: center;
+      color: #6b7280;
+      font-style: italic;
+      font-size: 15px;
+      margin-bottom: 32px;
+    }
+
+    .search-section {
+      max-width: 640px;
+      margin: 0 auto 28px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 12px;
+      background: #fff;
+      padding: 6px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e5e7eb;
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 14px 16px;
+      font-size: 16px;
+      color: #374151;
+      background: transparent;
+    }
+
+    .search-box input::placeholder {
+      color: #9ca3af;
+    }
+
+    .search-box button {
+      padding: 0 28px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #3b82f6, #2563eb);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .search-box button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .recommendations {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .recommendations-label {
+      color: #9ca3af;
+      font-size: 14px;
+      margin-right: 8px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 14px;
+      margin: 4px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      font-size: 14px;
+      color: #4b5563;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tag:hover {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      color: #2563eb;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 18px;
+      color: #6b7280;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .results-info {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+      transition: transform 0.2s, box-shadow 0.2s;
+      background: #1f2937;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    }
+
+    .card-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.1) 100%);
+    }
+
+    .card-content {
+      position: absolute;
+      inset: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .card-episode {
+      background: rgba(0, 0, 0, 0.55);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    .card-time {
+      background: rgba(0, 0, 0, 0.55);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: "SF Mono", monospace;
+      backdrop-filter: blur(4px);
+    }
+
+    .card-text {
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-en {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+
+    .card-zh {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.5;
+    }
+
+    .actions {
+      position: absolute;
+      top: 44px;
+      right: 16px;
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .card:hover .actions {
+      opacity: 1;
+    }
+
+    .actions button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.95);
+      color: #1f2937;
+      transition: background 0.15s;
+    }
+
+    .actions button:hover {
+      background: #fff;
+    }
+
+    .loading {
+      text-align: center;
+      color: #9ca3af;
+      padding: 40px;
+    }
+
+    .empty {
+      text-align: center;
+      color: #9ca3af;
+      padding: 60px 20px;
+    }
+
+    .video-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.9);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .video-modal.active {
+      display: flex;
+    }
+
+    .video-container {
+      background: #000;
+      padding: 16px;
+      border-radius: 12px;
+      max-width: 90%;
+      width: 720px;
+    }
+
+    .video-container video {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .close {
+      text-align: right;
+      margin-bottom: 10px;
+    }
+
+    .close button {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      display: none;
+      z-index: 2000;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 32px;
+    }
+
+    .pagination button {
+      padding: 8px 14px;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .pagination button.active {
+      background: #3b82f6;
+      color: #fff;
+      border-color: #3b82f6;
+    }
+
+    @media (max-width: 640px) {
+      .logo { font-size: 34px; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="logo">The Big Bang Theory</h1>
+      <p class="logo-cn">生活大爆炸</p>
+    </header>
+
+    <p class="quote">"I'm not crazy, my mother had me tested." — Sheldon Cooper</p>
+
+    <div class="search-section">
+      <div class="search-box">
+        <input type="text" id="q" placeholder="搜索台词，例如 photon、penny..." />
+        <button id="searchBtn" onclick="doSearch()">搜索</button>
+      </div>
+    </div>
+
+    <div class="recommendations" id="recommendations">
+      <span class="recommendations-label">试试：</span>
+      <!-- tags will be loaded -->
+    </div>
+
+    <div class="section-title" id="sectionTitle">随机推荐</div>
+    <div class="results-info" id="resultsInfo"></div>
+
+    <div id="loading" class="loading">加载中...</div>
+    <div id="results" class="card-grid"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <div class="video-modal" id="videoModal">
+    <div class="video-container">
+      <div class="close"><button onclick="closeVideo()">关闭</button></div>
+      <video id="videoPlayer" controls autoplay></video>
+      <p id="clipError" style="color: #fff; display: none; margin-top: 10px;"></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    let currentPage = 1;
+
+    async function init() {
+      loadRecommendations();
+      loadRandom();
+    }
+
+    async function loadRecommendations() {
+      try {
+        const res = await fetch(`${API_BASE}/api/search/recommendations`);
+        const tags = await res.json();
+        const container = document.getElementById("recommendations");
+        container.innerHTML = '<span class="recommendations-label">试试：</span>';
+        for (const tag of tags) {
+          const span = document.createElement("span");
+          span.className = "tag";
+          span.textContent = tag;
+          span.onclick = () => {
+            document.getElementById("q").value = tag;
+            doSearch(1);
+          };
+          container.appendChild(span);
+        }
+      } catch (err) {
+        console.error("Failed to load recommendations", err);
+      }
+    }
+
+    async function loadRandom() {
+      document.getElementById("loading").style.display = "block";
+      document.getElementById("results").innerHTML = "";
+      document.getElementById("pagination").innerHTML = "";
+      document.getElementById("sectionTitle").textContent = "随机推荐";
+      document.getElementById("resultsInfo").textContent = "";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/random?count=9`);
+        const data = await res.json();
+        renderCards(data.results);
+      } catch (err) {
+        document.getElementById("results").innerHTML = `<div class="empty">加载失败：${err.message}</div>`;
+      } finally {
+        document.getElementById("loading").style.display = "none";
+      }
+    }
+
+    async function doSearch(page = 1) {
+      currentPage = page;
+      const q = document.getElementById("q").value.trim();
+      if (!q) {
+        loadRandom();
+        return;
+      }
+
+      document.getElementById("loading").style.display = "block";
+      document.getElementById("results").innerHTML = "";
+      document.getElementById("pagination").innerHTML = "";
+      document.getElementById("sectionTitle").textContent = "搜索结果";
+      document.getElementById("resultsInfo").textContent = "";
+      document.getElementById("searchBtn").disabled = true;
+
+      try {
+        const params = new URLSearchParams({ q, lang: "both", page: page.toString(), page_size: "12" });
+        const res = await fetch(`${API_BASE}/api/search?${params}`);
+        const data = await res.json();
+        document.getElementById("resultsInfo").textContent =
+          `共 ${data.total} 条结果，第 ${data.page} / ${Math.max(1, Math.ceil(data.total / data.page_size))} 页`;
+        renderCards(data.results);
+        renderPagination(data);
+      } catch (err) {
+        document.getElementById("results").innerHTML = `<div class="empty">搜索失败：${err.message}</div>`;
+      } finally {
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("searchBtn").disabled = false;
+      }
+    }
+
+    function renderCards(results) {
+      const container = document.getElementById("results");
+      container.innerHTML = "";
+
+      if (!results.length) {
+        container.innerHTML = '<div class="empty">没有找到相关台词</div>';
+        return;
+      }
+
+      for (const r of results) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.onclick = () => playClip(r.id);
+        card.innerHTML = `
+          <img class="card-bg" src="${API_BASE}/api/frames/${r.id}" alt="" loading="lazy" onerror="this.style.display='none'" />
+          <div class="card-overlay"></div>
+          <div class="card-content">
+            <div class="card-top">
+              <span class="card-episode">S${String(r.season).padStart(2, "0")}E${String(r.episode).padStart(2, "0")}</span>
+              <span class="card-time">${formatTime(r.start_time)}</span>
+            </div>
+            <div class="card-text">
+              <div class="card-en">${escapeHtml(r.en_text || "")}</div>
+              <div class="card-zh">${escapeHtml(r.zh_text || "")}</div>
+            </div>
+          </div>
+          <div class="actions" onclick="event.stopPropagation()">
+            <button onclick="playClip(${r.id})">播放片段</button>
+            <button onclick="shareClip(${r.id})">分享</button>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    function renderPagination(data) {
+      const pages = Math.ceil(data.total / data.page_size) || 1;
+      const container = document.getElementById("pagination");
+      container.innerHTML = "";
+      if (pages <= 1) return;
+
+      for (let i = 1; i <= pages; i++) {
+        const btn = document.createElement("button");
+        btn.textContent = i;
+        btn.className = i === data.page ? "active" : "";
+        btn.onclick = () => doSearch(i);
+        container.appendChild(btn);
+      }
+    }
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    async function playClip(subtitleId) {
+      const modal = document.getElementById("videoModal");
+      const player = document.getElementById("videoPlayer");
+      const error = document.getElementById("clipError");
+      error.style.display = "none";
+      player.style.display = "none";
+      modal.classList.add("active");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/clips`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subtitle_id: subtitleId }),
+        });
+        if (!res.ok) {
+          const data = await res.json();
+          throw new Error(data.detail || "生成片段失败");
+        }
+        const data = await res.json();
+        player.src = `${API_BASE}${data.url}`;
+        player.style.display = "block";
+      } catch (err) {
+        error.textContent = "无法播放片段：" + err.message;
+        error.style.display = "block";
+      }
+    }
+
+    function closeVideo() {
+      const modal = document.getElementById("videoModal");
+      const player = document.getElementById("videoPlayer");
+      player.pause();
+      player.src = "";
+      modal.classList.remove("active");
+    }
+
+    async function shareClip(subtitleId) {
+      try {
+        const res = await fetch(`${API_BASE}/api/share`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subtitle_id: subtitleId }),
+        });
+        const data = await res.json();
+        const fullUrl = `${API_BASE}${data.share_url}`;
+        await navigator.clipboard.writeText(fullUrl);
+        showToast("分享链接已复制");
+      } catch (err) {
+        showToast("分享失败：" + err.message);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+
+    document.getElementById("q").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") doSearch(1);
+    });
+
+    init();
+  </script>
+</body>
+</html>
